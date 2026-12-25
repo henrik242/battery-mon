@@ -17,6 +17,7 @@ import no.synth.batterymon.bms.BmsStatus
 import no.synth.batterymon.bms.DemoBms
 import no.synth.batterymon.bms.FoundDevice
 import no.synth.batterymon.bms.LinkFailedException
+import no.synth.batterymon.bms.OverchargeCounter
 import no.synth.batterymon.bms.SessionEvent
 import no.synth.batterymon.data.BatteryStore
 import no.synth.batterymon.data.Reading
@@ -33,6 +34,8 @@ data class UiState(
     val error: String? = null,
     val status: BmsStatus? = null,
     val updatedAt: Long = 0,
+    /** Ah charged since the BMS reached 100 %, or null below 100 %. */
+    val overchargeAh: Double? = null,
     val scanning: Boolean = false,
     val found: List<FoundDevice> = emptyList(),
 )
@@ -46,6 +49,7 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
 
     private var sessionJob: Job? = null
     private var scanJob: Job? = null
+    private val overcharge = OverchargeCounter()
 
     val isBluetoothOn: Boolean get() = client.isBluetoothOn
 
@@ -132,8 +136,15 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
                             is SessionEvent.Status -> {
                                 failures = 0
                                 val now = System.currentTimeMillis()
+                                val overchargeAh = overcharge.update(event.status, now)
                                 _state.update {
-                                    it.copy(link = Link.CONNECTED, error = null, status = event.status, updatedAt = now)
+                                    it.copy(
+                                        link = Link.CONNECTED,
+                                        error = null,
+                                        status = event.status,
+                                        updatedAt = now,
+                                        overchargeAh = overchargeAh,
+                                    )
                                 }
                                 saveStatus(event.status, now)
                             }

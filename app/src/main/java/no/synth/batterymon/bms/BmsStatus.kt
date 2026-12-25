@@ -35,7 +35,7 @@ data class BmsStatus(
     val cellSpreadMillivolts: Int
         get() = if (cellMillivolts.isEmpty()) 0 else cellMillivolts.max() - cellMillivolts.min()
 
-    /** Hours until empty or full at the present current, or null when idle. */
+    /** Hours until empty or full at the present current, or null when idle or the BMS shows full or empty. */
     val hoursLeft: Double?
         get() {
             val amps = abs(currentMilliamps) / 1000.0
@@ -45,7 +45,7 @@ data class BmsStatus(
                 Mode.CHARGING -> (fullDeciAh - remainingDeciAh).coerceAtLeast(0) / 10.0
                 Mode.IDLE -> return null
             }
-            return ah / amps
+            return if (ah > 0) ah / amps else null
         }
 
     enum class Mode { CHARGING, DISCHARGING, IDLE }

@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import no.synth.batterymon.bms.BmsStatus
@@ -138,6 +139,7 @@ fun DashboardScreen(state: UiState, onForget: () -> Unit) {
             } else {
                 status.alarm?.let { AlarmCard(it) }
                 SocGauge(status)
+                state.overchargeAh?.takeIf { it >= 0.1 }?.let { OverchargeLine(it, status) }
                 Readings(status)
                 Cells(status)
                 Details(status)
@@ -204,6 +206,25 @@ private fun SocGauge(status: BmsStatus) {
             }
         }
     }
+}
+
+/** Charge the BMS did not count: it was at most (full - counted) / full when it showed 100 %. */
+@Composable
+private fun OverchargeLine(ah: Double, status: BmsStatus) {
+    val full = status.fullDeciAh / 10.0
+    // Below 1 % of full the percentage rounds to 100 and says nothing.
+    val text = if (ah >= full / 100 && full > ah) {
+        "+%.1f Ah since 100 %%, so it was at most %.0f %%".fmt(ah, 100 * (full - ah) / full)
+    } else {
+        "+%.1f Ah since 100 %%".fmt(ah)
+    }
+    Text(
+        text,
+        Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
