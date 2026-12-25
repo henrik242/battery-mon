@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Battery Mon</string>
+    <string name="widget_name">Battery</string>
+    <string name="widget_description">State of charge and current from the last reading</string>
 </resources>

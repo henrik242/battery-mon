@@ -12,6 +12,7 @@ no cloud service, account, ads or tracking.
 - Remaining, full charge and rated capacity, cycle count and heater state
 - Alarms from the BMS: temperature limits, over-charge, over-discharge, over-current, short circuit
 - Frames with a bad checksum are dropped, so a corrupt reading is never shown
+- A home screen widget with the state of charge, the current and the time of the last reading
 
 ## Use
 
@@ -22,6 +23,9 @@ no cloud service, account, ads or tracking.
 
 The BMS accepts one connection at a time. The app disconnects when it goes to the background, so
 other apps can connect. Close the vendor app before you use this one.
+
+The widget shows the last reading the app saved. While a widget is placed, the app also tries to
+read the battery in the background every 30 minutes.
 
 At the edge of Bluetooth range the first connection attempts often fail. The app tries again
 after 1, 2, 4 and 8 seconds, then every 10 seconds.
