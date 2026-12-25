@@ -15,6 +15,14 @@ no cloud service, account, ads or tracking.
 - A home screen widget with the state of charge, the current and the time of the last reading
 - A demo with a made-up battery, for trying the app without one
 
+## Tested with
+
+- Meritsun Lithium PRO III 200Ah HEAT (model `LFP200-PRO-III`): LiFePO4, 12.8 V, 200 Ah
+  (2560 Wh), 4 cells, with heater. It shows up in the Bluetooth list as `M-12V200Ah-<number>`.
+
+Other Meritsun batteries that work with the vendor app `com.meritsuser.bmsforAndroid3` probably use
+the same protocol, but they are not tested.
+
 ## Use
 
 1. Open the app and allow Nearby devices access.
