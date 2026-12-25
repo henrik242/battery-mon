@@ -1,0 +1,20 @@
+default_platform(:android)
+
+APP_IDENTIFIER = "no.synth.batterymon"
+
+platform :android do
+  lane :deploy do
+    submit = ENV["SUBMIT_FOR_REVIEW"] != "false"
+    upload_to_play_store(
+      package_name: APP_IDENTIFIER,
+      track: ENV["PLAY_TRACK"] || "internal",
+      release_status: submit ? "completed" : "draft",
+      aab: "app/build/outputs/bundle/release/app-release.aab",
+      mapping: "app/build/outputs/mapping/release/mapping.txt",
+      json_key: ENV["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH"],
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

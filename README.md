@@ -37,11 +37,19 @@ Android Studio, or use Gradle:
 
 ```sh
 ./gradlew :app:assembleDebug        # debug APK
+./gradlew :app:runDebug             # install and launch on a device (ANDROID_SERIAL picks one)
 ./gradlew :app:testDebugUnitTest    # unit tests
 ./gradlew :app:lintDebug            # lint
 ```
 
 The BMS protocol is described in [AGENTS.md](AGENTS.md).
+
+Releases are built by GitHub Actions. They go to Google Play, and each GitHub release has the
+APK, which installs without Play. See [fastlane/README.md](fastlane/README.md).
+
+## Privacy
+
+The app collects no data. See [PRIVACY.md](PRIVACY.md).
 
 ## License
 
