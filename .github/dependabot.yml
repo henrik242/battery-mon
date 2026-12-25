@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Skip releases that are pulled again in their first days.
+    cooldown:
+      default-days: 3
+    # One PR for minor and patch updates; each major update gets its own.
+    groups:
+      gradle-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "bundler" # fastlane, pinned by Gemfile.lock
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      bundler-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]

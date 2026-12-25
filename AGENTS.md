@@ -8,7 +8,8 @@ Android app that shows the status of a Meritsun LiFePO4 battery over Bluetooth L
 - Build: `./gradlew :app:assembleDebug`
 - Test: `./gradlew :app:testDebugUnitTest`
 - Lint: `./gradlew :app:lintDebug`
-- Install: `adb install -r app/build/outputs/apk/debug/app-debug.apk`
+- Install + launch: `./gradlew :app:runDebug` (`ANDROID_SERIAL` picks the device)
+- Release: the **Release Android** workflow on `main`. See `fastlane/README.md` for secrets and the Play Console.
 
 ## Layout
 
