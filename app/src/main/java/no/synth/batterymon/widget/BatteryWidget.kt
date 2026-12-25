@@ -4,6 +4,9 @@ import android.content.Context
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,9 +49,11 @@ class BatteryWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = BatteryStore(context)
-        val name = store.battery?.name
-        val reading = store.reading
         provideContent {
+            // A session can outlive one update, so read the store again on each change.
+            val version by BatteryStore.changes.collectAsState()
+            val name = remember(version) { store.battery?.name }
+            val reading = remember(version) { store.reading }
             GlanceTheme { Content(name, reading) }
         }
     }

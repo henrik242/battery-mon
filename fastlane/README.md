@@ -49,8 +49,14 @@ Local release builds read the `SIGNING_*` values from the environment or `local.
 - Data safety: the app collects no data and shares no data. It has no internet permission. It talks
   only to the battery over Bluetooth LE, and the chosen battery and its last reading stay on the
   device.
-- App access: "All or some functionality is restricted". The app needs a Meritsun LiFePO4 battery
-  with Bluetooth. Explain this in the instructions, as there is no demo mode.
+- App access: "All or some functionality is restricted". Add one instruction named `Demo mode`,
+  with no username or password, and this text:
+
+  > The app has no accounts and no sign-in. It reads a Meritsun LiFePO4 battery over Bluetooth LE.
+  > To test without such a battery, tap "Try without a battery". It is on the first screen, also
+  > when Bluetooth access is refused or Bluetooth is off. The demo shows a made-up battery that
+  > charges and discharges, and it needs no Bluetooth. The home screen widget also works in the
+  > demo. Tap "Change" to leave the demo.
 - Content rating: utility, with no user content.
 - Ads: none.
 - Target audience: adults (18+), not directed at children.
