@@ -39,6 +39,20 @@ read the battery in the background every 30 minutes.
 At the edge of Bluetooth range the first connection attempts often fail. The app tries again
 after 1, 2, 4 and 8 seconds, then every 10 seconds.
 
+## Command-line tool
+
+`tools/meritsun-poll.py` reads the battery once from a Linux computer with BlueZ, for example a
+Raspberry Pi with Venus OS, and prints the same values as the app. It needs only `dbus-python` and
+PyGObject, which Venus OS has.
+
+```
+meritsun-poll            # first battery named M-12V*
+meritsun-poll -j         # JSON
+meritsun-poll AA:BB:CC:DD:EE:FF -v
+```
+
+It connects, reads one frame and disconnects, so the app can still connect between polls.
+
 ## Build
 
 Requirements: JDK 21 or later and the Android SDK with API 37.2. Open the project in the latest

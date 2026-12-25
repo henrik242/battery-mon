@@ -24,6 +24,9 @@ Android app that shows the status of a Meritsun LiFePO4 battery over Bluetooth L
 - `widget/`: Glance widget showing the last reading. It re-reads the store on `BatteryStore.changes`,
   because a running Glance session only recomposes on update. `RefreshWorker` reads the battery every 30 min while a
   widget is placed, but not while the app is open (`AppVisibility`). The app refreshes the widget when it saves.
+- `tools/meritsun-poll.py`: command-line tool that reads one frame and prints it. Python with BlueZ over D-Bus,
+  no other dependencies, so it runs on Venus OS. A port of `MeritsunProtocol` and `BmsStatus`: keep them in step.
+  Test the parser with `--parse <frame>`.
 
 ## Protocol
 
