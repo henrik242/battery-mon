@@ -137,10 +137,14 @@ private fun LinkLine(state: UiState) {
             now = System.currentTimeMillis()
         }
     }
+    val age = formatAge(now - state.updatedAt)
     val text = when (state.link) {
-        Link.CONNECTING -> "Connecting…"
-        Link.RETRYING -> "Reconnecting…" + (state.error?.let { " ($it)" } ?: "")
-        Link.CONNECTED -> "Live, updated ${((now - state.updatedAt) / 1000).coerceAtLeast(0)} s ago"
+        Link.CONNECTING, Link.RETRYING -> buildString {
+            append(if (state.link == Link.CONNECTING) "Connecting…" else "Reconnecting…")
+            state.error?.let { append(" ($it)") }
+            if (state.status != null) append(" Values are from $age ago.")
+        }
+        Link.CONNECTED -> "Live, updated $age ago"
     }
     val color = if (state.link == Link.CONNECTED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary
     Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
@@ -262,6 +266,15 @@ private fun Detail(label: String, value: String) {
 }
 
 private fun String.fmt(vararg args: Any): String = String.format(Locale.getDefault(), this, *args)
+
+private fun formatAge(millis: Long): String {
+    val seconds = (millis / 1000).coerceAtLeast(0)
+    return when {
+        seconds < 60 -> "$seconds s"
+        seconds < 3600 -> "${seconds / 60} min"
+        else -> "${seconds / 3600} h"
+    }
+}
 
 private fun formatHours(hours: Double): String {
     val minutes = (abs(hours) * 60).toLong()
