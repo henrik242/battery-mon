@@ -18,6 +18,9 @@ Android app that shows the status of a Meritsun LiFePO4 battery over Bluetooth L
 - `ui/BatteryViewModel`: saved battery, reconnect loop with backoff. Runs only while the screen is visible,
   because the BMS accepts one connection at a time.
 - `ui/Screens`: Compose screens.
+- `data/BatteryStore`: the chosen battery and its last reading, in SharedPreferences. Shared by app and widget.
+- `widget/`: Glance widget showing the last reading. `RefreshWorker` reads the battery every 30 min while a
+  widget is placed, but not while the app is open (`AppVisibility`). The app refreshes the widget when it saves.
 
 ## Protocol
 
