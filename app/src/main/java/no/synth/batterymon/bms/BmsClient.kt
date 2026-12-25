@@ -29,7 +29,10 @@ sealed interface SessionEvent {
     data class Status(val status: BmsStatus) : SessionEvent
 }
 
-class BmsException(message: String) : Exception(message)
+open class BmsException(message: String) : Exception(message)
+
+/** The link was never set up, usually because the signal is weak. */
+class LinkFailedException(val status: Int) : BmsException("Could not connect ($status)")
 
 /** Talks to the BMS. Callers must hold BLUETOOTH_SCAN and BLUETOOTH_CONNECT. */
 @SuppressLint("MissingPermission")
@@ -72,13 +75,18 @@ class BmsClient(private val context: Context) {
         val assembler = FrameAssembler()
         val ready = CompletableDeferred<BluetoothGattCharacteristic>()
         var lastStatusAt = System.currentTimeMillis()
+        var linked = false
 
         val callback = object : BluetoothGattCallback() {
             override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
                 Timber.d("Connection state %d, status %d", newState, status)
                 when (newState) {
-                    BluetoothProfile.STATE_CONNECTED -> gatt.discoverServices()
-                    BluetoothProfile.STATE_DISCONNECTED -> close(BmsException("Disconnected ($status)"))
+                    BluetoothProfile.STATE_CONNECTED -> {
+                        linked = true
+                        gatt.discoverServices()
+                    }
+                    BluetoothProfile.STATE_DISCONNECTED ->
+                        close(if (linked) BmsException("Disconnected ($status)") else LinkFailedException(status))
                 }
             }
 
