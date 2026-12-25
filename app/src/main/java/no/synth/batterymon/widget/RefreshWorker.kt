@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import no.synth.batterymon.bms.BmsClient
 import no.synth.batterymon.bms.BmsStatus
+import no.synth.batterymon.bms.DemoBms
 import no.synth.batterymon.bms.LinkFailedException
 import no.synth.batterymon.bms.SessionEvent
 import no.synth.batterymon.data.BatteryStore
@@ -28,8 +29,10 @@ class RefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val store = BatteryStore(applicationContext)
         val battery = store.battery
         val client = BmsClient(applicationContext)
-        // The app has its own connection while it is open, and the BMS takes only one.
-        if (battery != null && !AppVisibility.visible && hasPermission() && client.isBluetoothOn) {
+        if (battery?.isDemo == true) {
+            store.save(Reading(DemoBms.status(System.currentTimeMillis()), System.currentTimeMillis()))
+        } else if (battery != null && !AppVisibility.visible && hasPermission() && client.isBluetoothOn) {
+            // The app has its own connection while it is open, and the BMS takes only one.
             val status = withTimeoutOrNull(READ_TIMEOUT_MS) { readOnce(client, battery.address) }
             if (status != null) {
                 store.save(Reading(status, System.currentTimeMillis()))

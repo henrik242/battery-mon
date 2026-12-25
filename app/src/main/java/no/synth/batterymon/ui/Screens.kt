@@ -24,6 +24,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -49,7 +50,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 @Composable
-fun MessageScreen(title: String, text: String, action: String, onAction: () -> Unit) {
+fun MessageScreen(title: String, text: String, action: String, onAction: () -> Unit, onDemo: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
@@ -60,12 +61,28 @@ fun MessageScreen(title: String, text: String, action: String, onAction: () -> U
         Text(text, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(24.dp))
         Button(onClick = onAction) { Text(action) }
+        Spacer(Modifier.height(32.dp))
+        DemoOffer(onDemo)
+    }
+}
+
+/** Lets people without a Meritsun battery see what the app does. */
+@Composable
+private fun DemoOffer(onDemo: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            "No battery nearby? The demo shows made-up values and needs no Bluetooth.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = onDemo) { Text("Try without a battery") }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScanScreen(state: UiState, onChoose: (FoundDevice) -> Unit, onScan: () -> Unit) {
+fun ScanScreen(state: UiState, onChoose: (FoundDevice) -> Unit, onScan: () -> Unit, onDemo: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -74,13 +91,13 @@ fun ScanScreen(state: UiState, onChoose: (FoundDevice) -> Unit, onScan: () -> Un
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding)) {
+        Column(Modifier.padding(padding).fillMaxSize()) {
             if (state.scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
             state.error?.let { Text(it, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error) }
             if (state.found.isEmpty() && state.scanning) {
                 Text("Looking for Bluetooth devices. Keep the phone near the battery.", Modifier.padding(16.dp))
             }
-            LazyColumn {
+            LazyColumn(Modifier.weight(1f)) {
                 items(state.found, key = { it.address }) { device ->
                     ListItem(
                         headlineContent = { Text(device.name ?: "Unnamed") },
@@ -92,6 +109,7 @@ fun ScanScreen(state: UiState, onChoose: (FoundDevice) -> Unit, onScan: () -> Un
                     )
                 }
             }
+            DemoOffer(onDemo, Modifier.fillMaxWidth().padding(16.dp))
         }
     }
 }
@@ -138,7 +156,7 @@ private fun LinkLine(state: UiState) {
         }
     }
     val age = formatAge(now - state.updatedAt)
-    val text = when (state.link) {
+    val text = if (state.battery?.isDemo == true) "Demo with made-up values" else when (state.link) {
         Link.CONNECTING, Link.RETRYING -> buildString {
             append(if (state.link == Link.CONNECTING) "Connecting…" else "Reconnecting…")
             state.error?.let { append(" ($it)") }

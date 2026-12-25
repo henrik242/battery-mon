@@ -13,6 +13,7 @@ no cloud service, account, ads or tracking.
 - Alarms from the BMS: temperature limits, over-charge, over-discharge, over-current, short circuit
 - Frames with a bad checksum are dropped, so a corrupt reading is never shown
 - A home screen widget with the state of charge, the current and the time of the last reading
+- A demo with a made-up battery, for trying the app without one
 
 ## Use
 

@@ -75,25 +75,30 @@ private fun App(vm: BatteryViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val bluetoothOn = remember(recheck, hasPermission) { vm.isBluetoothOn }
 
+    // The demo needs no Bluetooth.
+    val demo = state.battery?.isDemo == true
+
     when {
-        !hasPermission -> MessageScreen(
+        !demo && !hasPermission -> MessageScreen(
             title = "Bluetooth access",
             text = "The app needs Nearby devices access to find and read the battery.",
             action = "Allow",
             onAction = { permissionLauncher.launch(permissions) },
+            onDemo = vm::startDemo,
         )
 
-        !bluetoothOn -> MessageScreen(
+        !demo && !bluetoothOn -> MessageScreen(
             title = "Bluetooth is off",
             text = "Turn on Bluetooth to read the battery.",
             action = "Turn on",
             onAction = { enableLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
+            onDemo = vm::startDemo,
         )
 
         else -> {
-            LaunchedEffect(recheck) { vm.start() }
+            LaunchedEffect(recheck, demo) { vm.start() }
             if (state.battery == null) {
-                ScanScreen(state, onChoose = vm::choose, onScan = vm::startScan)
+                ScanScreen(state, onChoose = vm::choose, onScan = vm::startScan, onDemo = vm::startDemo)
             } else {
                 DashboardScreen(state, onForget = vm::forget)
             }

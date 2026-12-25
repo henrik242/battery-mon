@@ -14,6 +14,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import no.synth.batterymon.bms.BmsClient
 import no.synth.batterymon.bms.BmsStatus
+import no.synth.batterymon.bms.DemoBms
 import no.synth.batterymon.bms.FoundDevice
 import no.synth.batterymon.bms.LinkFailedException
 import no.synth.batterymon.bms.SessionEvent
@@ -71,6 +72,15 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
         connect()
     }
 
+    /** Shows a made-up battery. Needs no Bluetooth. */
+    fun startDemo() {
+        scanJob?.cancel()
+        val battery = SavedBattery(DemoBms.ADDRESS, DemoBms.NAME)
+        store.battery = battery
+        _state.update { UiState(battery = battery) }
+        connect()
+    }
+
     fun forget() {
         sessionJob?.cancel()
         store.battery = null
@@ -114,7 +124,8 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
             var failures = 0
             while (isActive) {
                 try {
-                    client.session(battery.address).collect { event ->
+                    val session = if (battery.isDemo) DemoBms.session() else client.session(battery.address)
+                    session.collect { event ->
                         when (event) {
                             SessionEvent.Connecting -> _state.update { it.copy(link = if (failures == 0) Link.CONNECTING else Link.RETRYING) }
                             SessionEvent.Ready -> Unit
