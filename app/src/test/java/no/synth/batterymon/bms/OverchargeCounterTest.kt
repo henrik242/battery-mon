@@ -29,4 +29,12 @@ class OverchargeCounterTest {
         assertEquals(0.0167, counter.update(status(100, 30_000), 60_000) ?: -1.0, 0.001)
         assertNull(counter.update(status(99, -5_000), 62_000))
     }
+
+    @Test
+    fun resumesFromSavedState() {
+        // Saved 5 Ah an hour ago; the hour in between is not known, so it is not added.
+        val counter = OverchargeCounter(milliampHours = 5_000.0, lastAt = 0)
+        assertEquals(5.0, counter.update(status(100, 30_000), 3_600_000) ?: -1.0, 0.0)
+        assertEquals(5.0167, counter.update(status(100, 30_000), 3_602_000) ?: -1.0, 0.001)
+    }
 }

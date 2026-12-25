@@ -49,7 +49,7 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
 
     private var sessionJob: Job? = null
     private var scanJob: Job? = null
-    private val overcharge = OverchargeCounter()
+    private var overcharge = store.overcharge
 
     val isBluetoothOn: Boolean get() = client.isBluetoothOn
 
@@ -71,6 +71,7 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
     fun choose(device: FoundDevice) {
         val battery = SavedBattery(device.address, device.name ?: device.address)
         store.battery = battery
+        overcharge = OverchargeCounter()
         scanJob?.cancel()
         _state.update { UiState(battery = battery) }
         connect()
@@ -81,6 +82,7 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
         scanJob?.cancel()
         val battery = SavedBattery(DemoBms.ADDRESS, DemoBms.NAME)
         store.battery = battery
+        overcharge = OverchargeCounter()
         _state.update { UiState(battery = battery) }
         connect()
     }
@@ -88,6 +90,7 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
     fun forget() {
         sessionJob?.cancel()
         store.battery = null
+        overcharge = OverchargeCounter()
         refreshWidget()
         _state.update { UiState() }
         startScan()
@@ -172,7 +175,12 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
     private fun loadState(): UiState {
         val battery = store.battery ?: return UiState()
         val reading = store.reading
-        return UiState(battery = battery, status = reading?.status, updatedAt = reading?.at ?: 0)
+        return UiState(
+            battery = battery,
+            status = reading?.status,
+            updatedAt = reading?.at ?: 0,
+            overchargeAh = store.overcharge.ampHours,
+        )
     }
 
     private var savedAt = 0L
@@ -184,7 +192,7 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun persist(status: BmsStatus, at: Long) {
         savedAt = at
-        store.save(Reading(status, at))
+        store.save(Reading(status, at), overcharge)
         refreshWidget()
     }
 

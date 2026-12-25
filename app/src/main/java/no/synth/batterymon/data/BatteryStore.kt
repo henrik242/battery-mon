@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.update
 import no.synth.batterymon.bms.BmsStatus
 import no.synth.batterymon.bms.DemoBms
 import no.synth.batterymon.bms.MeritsunProtocol
+import no.synth.batterymon.bms.OverchargeCounter
 
 data class SavedBattery(val address: String, val name: String) {
     val isDemo: Boolean get() = address == DemoBms.ADDRESS
@@ -40,10 +41,22 @@ class BatteryStore(context: Context) {
             return Reading(status, prefs.getLong(KEY_FRAME_AT, 0))
         }
 
-    fun save(reading: Reading) {
+    /** The overcharge counter, kept with the reading so it lasts across restarts. */
+    val overcharge: OverchargeCounter
+        get() = OverchargeCounter(
+            milliampHours = if (prefs.contains(KEY_OVERCHARGE)) prefs.getFloat(KEY_OVERCHARGE, 0f).toDouble() else null,
+            lastAt = prefs.getLong(KEY_OVERCHARGE_AT, 0),
+        )
+
+    fun save(reading: Reading, overcharge: OverchargeCounter? = null) {
         prefs.edit {
             putString(KEY_FRAME, reading.status.raw)
             putLong(KEY_FRAME_AT, reading.at)
+            if (overcharge != null) {
+                val mah = overcharge.milliampHours
+                if (mah == null) remove(KEY_OVERCHARGE) else putFloat(KEY_OVERCHARGE, mah.toFloat())
+                putLong(KEY_OVERCHARGE_AT, overcharge.lastAt)
+            }
         }
         changes.update { it + 1 }
     }
@@ -57,5 +70,7 @@ class BatteryStore(context: Context) {
         private const val KEY_NAME = "name"
         private const val KEY_FRAME = "frame"
         private const val KEY_FRAME_AT = "frame_at"
+        private const val KEY_OVERCHARGE = "overcharge_mah"
+        private const val KEY_OVERCHARGE_AT = "overcharge_at"
     }
 }

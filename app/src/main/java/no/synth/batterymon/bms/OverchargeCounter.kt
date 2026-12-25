@@ -4,9 +4,16 @@ package no.synth.batterymon.bms
  * Counts the net charge that goes in while the BMS shows 100 %. Its counter stops at 100 %, so
  * this shows how far off it was.
  */
-class OverchargeCounter {
-    private var milliampHours: Double? = null
-    private var lastAt = 0L
+class OverchargeCounter(milliampHours: Double? = null, lastAt: Long = 0L) {
+    /** Net mAh since the BMS reached 100 %, or null below 100 %. */
+    var milliampHours: Double? = milliampHours
+        private set
+
+    /** Time of the last reading. */
+    var lastAt: Long = lastAt
+        private set
+
+    val ampHours: Double? get() = milliampHours?.let { it / 1000.0 }
 
     /** Adds a reading. Returns the Ah counted since the BMS reached 100 %, or null below 100 %. */
     fun update(status: BmsStatus, at: Long): Double? {
@@ -19,7 +26,7 @@ class OverchargeCounter {
             else -> counted + status.currentMilliamps * (at - lastAt) / 3_600_000.0
         }
         lastAt = at
-        return milliampHours?.let { it / 1000.0 }
+        return ampHours
     }
 
     private companion object {
